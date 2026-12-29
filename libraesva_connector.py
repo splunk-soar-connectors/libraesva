@@ -262,7 +262,12 @@ class LibraesvaConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -287,14 +292,21 @@ class LibraesvaConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -329,7 +341,17 @@ class LibraesvaConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, verify=True, headers=None, params=None, data=None, json=None, method="get"):
+    def _make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        verify=True,
+        headers=None,
+        params=None,
+        data=None,
+        json=None,
+        method="get",
+    ):
         """Function that makes the REST call to the app.
 
         :param endpoint: REST endpoint that needs to appended to the service address
@@ -349,17 +371,39 @@ class LibraesvaConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
-            resp_json = request_func(endpoint, json=json, data=data, headers=headers, verify=verify, params=params, timeout=30)
+            resp_json = request_func(
+                endpoint,
+                json=json,
+                data=data,
+                headers=headers,
+                verify=verify,
+                params=params,
+                timeout=30,
+            )
         except Exception as e:
-            error_message = f"Error connecting to server. Details: {self._get_error_message_from_exception(e)}"
+            error_message = (
+                f"Error connecting to server. Details: {self._get_error_message_from_exception(e)}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
 
         return self._process_response(resp_json, action_result)
 
-    def _make_rest_call_helper(self, action_result, endpoint, verify=True, headers=None, params=None, data=None, json=None, method="get"):
+    def _make_rest_call_helper(
+        self,
+        action_result,
+        endpoint,
+        verify=True,
+        headers=None,
+        params=None,
+        data=None,
+        json=None,
+        method="get",
+    ):
         """Function that helps setting REST call to the app.
 
         :param endpoint: REST endpoint that needs to appended to the service address
@@ -384,8 +428,16 @@ class LibraesvaConnector(BaseConnector):
 
             if phantom.is_fail(ret_val):
                 return RetVal(action_result.get_status(), None)
-        headers.update({"X-ESG-Auth-Token": self._access_token, "X-Switch-User": self._admin_user, "Content-Type": "application/json"})
-        ret_val, resp_json = self._make_rest_call(url, action_result, verify, headers, params, data, json, method)
+        headers.update(
+            {
+                "X-ESG-Auth-Token": self._access_token,
+                "X-Switch-User": self._admin_user,
+                "Content-Type": "application/json",
+            }
+        )
+        ret_val, resp_json = self._make_rest_call(
+            url, action_result, verify, headers, params, data, json, method
+        )
 
         # If token is expired, generate a new token
         message = action_result.get_message()
@@ -398,7 +450,9 @@ class LibraesvaConnector(BaseConnector):
 
             headers.update({"X-ESG-Auth-Token": self._access_token})
 
-            ret_val, resp_json = self._make_rest_call(url, action_result, verify, headers, params, data, json, method)
+            ret_val, resp_json = self._make_rest_call(
+                url, action_result, verify, headers, params, data, json, method
+            )
 
         if phantom.is_fail(ret_val):
             return RetVal(ret_val, resp_json)
@@ -435,7 +489,9 @@ class LibraesvaConnector(BaseConnector):
 
         self.save_progress("Connecting to endpoint")
         # make rest call
-        ret_val, response = self._make_rest_call_helper(action_result, endpoint=endpoint, params=params, headers=None)
+        ret_val, response = self._make_rest_call_helper(
+            action_result, endpoint=endpoint, params=params, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -480,7 +536,9 @@ class LibraesvaConnector(BaseConnector):
         if groups_value:
             params["groups[0][queries][0][value]"] = groups_value
 
-        ret_val = self._handle_pagination(action_result, endpoint=endpoint, params=params, headers=None)
+        ret_val = self._handle_pagination(
+            action_result, endpoint=endpoint, params=params, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -533,7 +591,9 @@ class LibraesvaConnector(BaseConnector):
             "password": self._password,
         }
         req_url = self._base_url + LIBRAESVA_LOGIN_ENDPOINT
-        ret_val, resp_json = self._make_rest_call(req_url, action_result, headers=None, json=data, method="post")
+        ret_val, resp_json = self._make_rest_call(
+            req_url, action_result, headers=None, json=data, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Error occured trying to obtain authorization token")
@@ -556,7 +616,9 @@ class LibraesvaConnector(BaseConnector):
         """
         while True:
             # make rest call
-            ret_val, response = self._make_rest_call_helper(action_result, endpoint, headers=headers, params=params, method="get")
+            ret_val, response = self._make_rest_call_helper(
+                action_result, endpoint, headers=headers, params=params, method="get"
+            )
 
             if phantom.is_fail(ret_val):
                 return None
@@ -564,7 +626,10 @@ class LibraesvaConnector(BaseConnector):
             if "_embedded" in response:
                 for email in response.get("_embedded", []).get("item"):
                     action_result.add_data(email)
-                if len(response.get("_embedded", []).get("item")) > 0 and response.get("_embedded").get("item") == {}:
+                if (
+                    len(response.get("_embedded", []).get("item")) > 0
+                    and response.get("_embedded").get("item") == {}
+                ):
                     action_result.add_data("Empty response")
             else:
                 action_result.add_data(response)
