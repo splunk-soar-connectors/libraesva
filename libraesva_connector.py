@@ -28,7 +28,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from libraesva_consts import *
+import libraesva_consts as consts
 
 
 def _is_valid_asset_id(asset_id):
@@ -485,7 +485,7 @@ class LibraesvaConnector(BaseConnector):
         #         return action_result.get_status()
 
         params = {"page": 1}
-        endpoint = LIBRAESVA_MESSAGE_ENDPOINT
+        endpoint = consts.LIBRAESVA_MESSAGE_ENDPOINT
 
         self.save_progress("Connecting to endpoint")
         # make rest call
@@ -522,7 +522,7 @@ class LibraesvaConnector(BaseConnector):
         email = param.get("email", "")
         groups_value = param.get("groups_value", "")
 
-        endpoint = LIBRAESVA_MESSAGE_ENDPOINT
+        endpoint = consts.LIBRAESVA_MESSAGE_ENDPOINT
         params = {}
 
         if page:
@@ -565,7 +565,7 @@ class LibraesvaConnector(BaseConnector):
 
         data = {"from": from_param, "to": to_param, "onlyEnvelope": only_envelope}
 
-        endpoint = LIBRAESVA_BLOCK_RESOURCE_ENDPOINT
+        endpoint = consts.LIBRAESVA_BLOCK_RESOURCE_ENDPOINT
 
         ret_val, _ = self._make_rest_call_helper(action_result, endpoint, json=data, method="post")
 
@@ -590,7 +590,7 @@ class LibraesvaConnector(BaseConnector):
             "username": self._username,
             "password": self._password,
         }
-        req_url = self._base_url + LIBRAESVA_LOGIN_ENDPOINT
+        req_url = self._base_url + consts.LIBRAESVA_LOGIN_ENDPOINT
         ret_val, resp_json = self._make_rest_call(
             req_url, action_result, headers=None, json=data, method="post"
         )
