@@ -1,4 +1,4 @@
-# File: libraesva_connector.py
+# This source file is libraesva_connector.py.
 
 # Copyright (c) Splunk, 2024-2025
 
@@ -478,12 +478,6 @@ class LibraesvaConnector(BaseConnector):
         # Also typically it does not add any data into an action_result either.
         # The status and progress messages are more important.
 
-        # if not self._access_token:
-        #     self.save_progress(f"Token not in state file, obtaining token")
-        #     ret_val = self._get_token(action_result)
-        #     if phantom.is_fail(ret_val):
-        #         return action_result.get_status()
-
         params = {"page": 1}
         endpoint = consts.LIBRAESVA_MESSAGE_ENDPOINT
 
@@ -504,17 +498,10 @@ class LibraesvaConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
         # For now return Error with a message, in case of success we don't set the message, but use the summary
-        # return action_result.set_status(phantom.APP_ERROR, "Action not yet implemented")
 
     def _handle_search_email(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-
-        # if not self._access_token:
-        #     self.save_progress(f"Token not in state file, obtaining token")
-        #     ret_val = self._get_token(action_result)
-        #     if phantom.is_fail(ret_val):
-        #         return action_result.get_status()
 
         page = param.get("page", "")
         groups = param.get("groups", "")
@@ -542,8 +529,6 @@ class LibraesvaConnector(BaseConnector):
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
-
-        # action_result.add_data(response)
 
         summary = action_result.update_summary({})
         resp_data = action_result.get_data()
